@@ -1,0 +1,66 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Appointment {
+  id String @id @default(cuid())
+
+  pet Pet @relation(fields: [petId], references: [id])
+  petId String
+
+  tutor User @relation("TutorAppointments", fields: [tutorId], references: [id])
+  tutorId String
+
+  establishment User @relation("EstablishmentAppointments", fields: [establishmentId], references: [id])
+  establishmentId String
+
+  description String
+  scheduleAt DateTime
+
+  @@map("appointments")
+}
+
+model User {
+  id String @id @default(cuid())
+  name String
+  email String @unique
+  phone String
+  password String
+  role String 
+
+  pets Pet[]
+
+  tutorAppointments Appointment[] @relation("TutorAppointments")
+
+  establishmentAppointments Appointment[] @relation("EstablishmentAppointments")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+model Pet {
+  id String @id @default(cuid())
+  name String
+  sex String
+  breed String
+  age Int
+  owner User @relation(fields: [ownerId], references: [id])
+  ownerId String
+
+  appointments Appointment[]
+  @@map("pets")
+}
